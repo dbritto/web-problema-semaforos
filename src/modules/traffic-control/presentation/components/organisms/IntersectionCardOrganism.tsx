@@ -9,6 +9,50 @@ import { RegulatorActorType } from '../../../domain/value-objects/TrafficRegulat
 import { CaliZoneId } from '../../../domain/value-objects/AutonomousSolarZoneSpec';
 import { TrafficSemaphoreMolecule } from '../molecules/TrafficSemaphoreMolecule';
 
+interface BrokenLightPhotoSpec {
+  readonly src: string;
+  readonly alt: string;
+  readonly objectPosition: string;
+  readonly headline: string;
+  readonly caption: string;
+}
+
+const REAL_BROKEN_LIGHT_RAIN_PHOTO: BrokenLightPhotoSpec = {
+  src: '/images/cali-real-ambulancia-mio.jpg',
+  alt: 'Evidencia real en Cali de semáforos apagados bajo cielo nublado con ambulancia y bus del MIO represados',
+  objectPosition: 'center 35%',
+  headline: '🛑 Evidencia real bajo cielo nublado/lluvia:',
+  caption:
+    'Semáforos apagados, ambulancia de Misión Médica represada y bus del MIO atravesado sobre la cebra.',
+};
+
+const REAL_BROKEN_LIGHT_DRY_PHOTOS: readonly BrokenLightPhotoSpec[] = [
+  {
+    src: '/images/cali-real-regulacion-manual.jpg',
+    alt: 'Evidencia real de cruce en Cali con semáforo y contador apagados requiriendo regulación manual entre taxis y motos',
+    objectPosition: 'center 35%',
+    headline: '🛑 Evidencia real con regulación manual:',
+    caption:
+      'Ópticas y contador apagados en hora de alto flujo; taxis y motos cruzan bajo dirección manual en calzada.',
+  },
+  {
+    src: '/images/cali-real-hora-pico-tarde.jpg',
+    alt: 'Evidencia real en Cali durante la tarde con semáforos vehiculares y de ciclorruta fuera de servicio',
+    objectPosition: 'center 42%',
+    headline: '🛑 Evidencia real en hora pico de tarde:',
+    caption:
+      'Semáforos vehiculares y de ciclorruta sin energía entre 4:30 PM y 6:30 PM, acumulando cola en el cruce.',
+  },
+  {
+    src: '/images/cali-real-improvisacion-dia.jpg',
+    alt: 'Evidencia real diurna en Cali de semáforo apagado con motos y vehículos cruzando por improvisación',
+    objectPosition: 'center 30%',
+    headline: '🛑 Evidencia real a plena luz del día:',
+    caption:
+      'Semáforo y temporizador apagados; motos y autos avanzan sin prioridad sobre la demarcación peatonal.',
+  },
+];
+
 export interface IntersectionViewModel {
   readonly id: string;
   readonly code: string;
@@ -68,6 +112,14 @@ export const IntersectionCardOrganism = defineDumbComponent<IntersectionCardOrga
     onSimulateScenario,
   }) => {
     const isRainActive = intersection.isRaining;
+
+    const selectedIndex = Math.max(
+      0,
+      availableIntersections.findIndex((item) => item.id === intersection.id)
+    );
+    const activeBrokenPhoto = isRainActive
+      ? REAL_BROKEN_LIGHT_RAIN_PHOTO
+      : REAL_BROKEN_LIGHT_DRY_PHOTOS[selectedIndex % REAL_BROKEN_LIGHT_DRY_PHOTOS.length];
 
     const brokenGridWaitSeconds = isRainActive ? 185 : 138;
     const brokenGridVehiclesQueue = isRainActive ? 46 : 36;
@@ -183,35 +235,16 @@ export const IntersectionCardOrganism = defineDumbComponent<IntersectionCardOrga
                 </p>
               </div>
 
-              <div
-                style={{
-                  position: 'relative',
-                  borderRadius: '20px',
-                  overflow: 'hidden',
-                  height: '230px',
-                  border: '1px solid #fca5a5',
-                }}
-              >
-                <img
-                  src="/images/cali-traffic-chaos.png"
-                  alt="Intersección de Cali con semáforo apagado por falla eléctrica"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 'auto 0 0 0',
-                    padding: '14px 16px',
-                    background:
-                      'linear-gradient(to top, rgba(127, 29, 29, 0.95), rgba(127, 29, 29, 0.45), transparent)',
-                    color: '#ffffff',
-                  }}
-                >
+              <div className="comparison-photo-card">
+                <div className="comparison-photo-card__media">
+                  <img src={activeBrokenPhoto.src} alt={activeBrokenPhoto.alt} />
+                </div>
+                <div className="comparison-photo-card__caption">
                   <strong style={{ fontSize: '0.88rem', display: 'block' }}>
-                    🛑 Así se ve el cruce cuando falla la energía:
+                    {activeBrokenPhoto.headline}
                   </strong>
-                  <span style={{ fontSize: '0.78rem', color: '#fecaca' }}>
-                    Luces muertas, bloqueo en las 4 esquinas y civiles pidiendo monedas.
+                  <span style={{ fontSize: '0.8rem', lineHeight: 1.45, display: 'block', marginTop: '4px' }}>
+                    {activeBrokenPhoto.caption}
                   </span>
                 </div>
               </div>
@@ -234,24 +267,27 @@ export const IntersectionCardOrganism = defineDumbComponent<IntersectionCardOrga
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
                   <span style={{ fontSize: '1.05rem' }}>💥</span>
                   <p style={{ fontSize: '0.86rem', color: '#374151', lineHeight: 1.5 }}>
-                    <strong>Choques por improvisación:</strong> Nadie sabe quién tiene la vía; los
-                    vehículos se atraviesan al mismo tiempo sin señal clara.
+                    <strong>Cruces improvisados y cebras invadidas:</strong> Sin luces ni contador
+                    en servicio, nadie sabe quién tiene la vía; motos y carros invaden el paso
+                    peatonal y chocan en los giros.
                   </p>
                 </div>
 
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-                  <span style={{ fontSize: '1.05rem' }}>🦺</span>
+                  <span style={{ fontSize: '1.05rem' }}>🚑</span>
                   <p style={{ fontSize: '0.86rem', color: '#374151', lineHeight: 1.5 }}>
-                    <strong>Peligro para peatones y voluntarios:</strong> Personas de la comunidad
-                    se paran en medio de los carros a regular el paso.
+                    <strong>Bloqueo a buses del MIO y ambulancias:</strong> Como muestran las fotos
+                    de campo, los articulados quedan atravesados y las ambulancias pierden minutos
+                    vitales en el trancón.
                   </p>
                 </div>
 
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
                   <span style={{ fontSize: '1.05rem' }}>⛈️</span>
                   <p style={{ fontSize: '0.86rem', color: '#374151', lineHeight: 1.5 }}>
-                    <strong>Apagón seguro cuando llueve:</strong> Justo cuando el piso mojado exige
-                    más precaución, la red eléctrica del sector colapsa.
+                    <strong>Ciclorrutas y vías a oscuras en hora pico y lluvia:</strong> Los cortes
+                    apagan semáforos vehiculares y de ciclorruta, forzando una riesgosa regulación
+                    manual entre los carros.
                   </p>
                 </div>
               </div>

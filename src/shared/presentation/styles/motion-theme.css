@@ -665,6 +665,63 @@ body {
   border-color: #84cc16;
 }
 
+/* Variante con foto 100% libre y descripción debajo (sin tapar la imagen) */
+.editorial-carousel--below {
+  height: auto;
+  min-height: 0;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-light);
+}
+
+.editorial-carousel--below .editorial-carousel__viewport {
+  flex: none;
+  min-height: 360px;
+  background: #111317;
+}
+
+.editorial-carousel--below .editorial-carousel__bottom {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  right: auto;
+  padding: 14px;
+  background: var(--surface-soft);
+  border-top: 1px solid var(--border-light);
+}
+
+.editorial-carousel--below .editorial-carousel__caption-card {
+  box-shadow: none;
+  border: 1px solid var(--border-light);
+}
+
+/* Tarjeta fotográfica de comparación sin texto superpuesto */
+.comparison-photo-card {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid #fca5a5;
+  background: #ffffff;
+}
+
+.comparison-photo-card__media {
+  width: 100%;
+  height: 270px;
+  background: #111317;
+}
+
+.comparison-photo-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.comparison-photo-card__caption {
+  padding: 14px 16px;
+  background: #fef2f2;
+  border-top: 1px solid #fecaca;
+  color: #7f1d1d;
+}
+
 /* Utilidades de tarjetas comparativas y filas internas */
 .comparison-panel-bad {
   background: #fff5f5;
@@ -855,6 +912,16 @@ body {
   .editorial-carousel__caption-card {
     padding: 14px 16px;
     border-radius: 16px;
+  }
+
+  .editorial-carousel--below .editorial-carousel__viewport {
+    height: 290px !important;
+    min-height: 260px;
+  }
+
+  .editorial-carousel--below .editorial-carousel__bottom {
+    padding: 12px;
+    background: var(--surface-soft);
   }
 
   /* KPIs en celular: 2 columnas o 1 columna sin borde izquierdo corrido */
@@ -1066,6 +1133,25 @@ body {
 
 [data-theme='dark'] .comparison-panel-bad .two-metrics-grid {
   background: rgba(153, 27, 27, 0.35) !important;
+}
+
+[data-theme='dark'] .comparison-photo-card {
+  background: #1a1d23;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+[data-theme='dark'] .comparison-photo-card__caption {
+  background: #1a1d23;
+  border-top-color: #323742;
+  color: #e5e7eb;
+}
+
+[data-theme='dark'] .comparison-photo-card__caption strong {
+  color: #fca5a5;
+}
+
+[data-theme='dark'] .comparison-photo-card__caption span {
+  color: #e5e7eb;
 }
 
 [data-theme='dark'] .comparison-panel-bad .two-metrics-grid span,

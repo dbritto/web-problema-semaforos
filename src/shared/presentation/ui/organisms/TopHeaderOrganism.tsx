@@ -224,14 +224,15 @@ export const TopHeaderOrganism = defineDumbComponent<TopHeaderOrganismProps>(
               }}
             >
               <img
-                src="/images/cali-traffic-chaos.png"
-                alt="Tráfico en Cali"
+                src="/images/cali-real-ambulancia-mio.jpg"
+                alt="Evidencia real de semáforos apagados en Santiago de Cali con ambulancia y bus del MIO represados"
                 style={{
                   width: '58px',
                   height: '58px',
                   minHeight: '58px',
                   borderRadius: '12px',
                   objectFit: 'cover',
+                  objectPosition: 'center 35%',
                   flexShrink: 0,
                 }}
               />
@@ -240,7 +241,8 @@ export const TopHeaderOrganism = defineDumbComponent<TopHeaderOrganismProps>(
                   Norte y Oriente de Cali
                 </strong>
                 <span style={{ fontSize: '0.75rem', color: '#4b5563', lineHeight: 1.35 }}>
-                  Reducción de hasta 71% en tiempos de espera en hora pico y lluvia.
+                  Evidencia real en campo: cruces apagados frenan al MIO y ambulancias; la solución
+                  solar reduce hasta 71% la espera.
                 </span>
               </div>
             </div>

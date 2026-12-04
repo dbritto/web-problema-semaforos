@@ -2,7 +2,54 @@ import {
   DumbComponentProps,
   defineDumbComponent,
 } from '@shared/presentation/contracts/ComponentContracts';
-import { BadgeAtom } from '@shared/presentation/ui';
+import {
+  BadgeAtom,
+  ImageCarouselMolecule,
+  CarouselSlideItem,
+} from '@shared/presentation/ui';
+
+const CALI_REAL_EVIDENCE_SLIDES: readonly CarouselSlideItem[] = [
+  {
+    id: 'cali-real-1',
+    imageUrl: '/images/cali-real-ambulancia-mio.jpg',
+    objectPosition: 'center 35%',
+    badge: 'FOTO REAL 01 • EMERGENCIAS Y MIO REPRESADOS',
+    title: 'Semáforos Apagados Bloquean Ambulancias y Buses del MIO',
+    description:
+      'Registro real en Cali bajo cielo nublado: con las señales vehiculares completamente sin energía, motociclistas quedan detenidos sobre la cebra, un bus articulado del MIO se atraviesa en el cruce y una ambulancia de Misión Médica pierde minutos vitales.',
+    highlightStat: 'Riesgo Vital',
+  },
+  {
+    id: 'cali-real-2',
+    imageUrl: '/images/cali-real-improvisacion-dia.jpg',
+    objectPosition: 'center 30%',
+    badge: 'FOTO REAL 02 • CRUCE SIN SEÑALIZACIÓN',
+    title: 'Avance por Improvisación con Semáforo y Contador Apagados',
+    description:
+      'Incluso a plena luz del día, las luces del semáforo y su temporizador permanecen fuera de servicio. Motocicletas y automóviles cruzan simultáneamente en varios sentidos sobre el paso peatonal sin prioridad definida.',
+    highlightStat: '0% Regulación',
+  },
+  {
+    id: 'cali-real-3',
+    imageUrl: '/images/cali-real-regulacion-manual.jpg',
+    objectPosition: 'center 35%',
+    badge: 'FOTO REAL 03 • INTERVENCIÓN EN CALZADA',
+    title: 'Congestión de Taxis y Motos Obliga a Regulación Manual',
+    description:
+      'Con las ópticas vehiculares y el contador regresivo apagados en un cruce de alto flujo, taxis, motociclistas y particulares se entrecruzan, obligando a dirigir el tránsito manualmente en medio de la vía.',
+    highlightStat: 'Alto Flujo',
+  },
+  {
+    id: 'cali-real-4',
+    imageUrl: '/images/cali-real-hora-pico-tarde.jpg',
+    objectPosition: 'center 42%',
+    badge: 'FOTO REAL 04 • HORA PICO AL ATARDECER',
+    title: 'Semáforos Vehiculares y de Ciclorruta Fuera de Servicio',
+    description:
+      'En la franja crítica de la tarde (4:30 PM – 6:30 PM), tanto los semáforos vehiculares como los de ciclorruta permanecen apagados, generando embotellamientos y exponiendo a peatones, ciclistas y conductores.',
+    highlightStat: 'Hora Pico',
+  },
+];
 
 export interface CaliContextAndProblemsOrganismData {
   readonly institution: string;
@@ -54,15 +101,18 @@ export const CaliContextAndProblemsOrganism =
                 En las principales arterias viales del <strong>Norte y Oriente de Cali</strong>, la
                 movilidad depende de semáforos conectados a la red eléctrica pública tradicional.
                 Durante el estudio de campo realizado el <strong>{observationWindow}</strong>, se
-                documentó que <strong>{sampleRatioText}</strong>, dejando a miles de conductores y
-                peatones sin una señal clara que indique a quién le corresponde avanzar.
+                documentó que <strong>{sampleRatioText}</strong>, dejando a automóviles,
+                motocicletas, ciclistas, peatones, buses del MIO e incluso ambulancias sin una señal
+                clara que indique a quién le corresponde avanzar.
               </p>
 
               <p style={{ color: 'var(--text-body)', fontSize: '0.98rem', lineHeight: 1.7 }}>
-                Ante la presencia poca o nula de agentes oficiales de tránsito en estos puntos,
-                personas de la misma comunidad asumen la regulación del paso vehicular a cambio de
-                una colaboración voluntaria (monedas), situación que se vuelve aún más crítica
-                durante las horas pico (4:30 PM a 6:30 PM) y en los días de lluvia.
+                Sin luces activas ni contadores en servicio, las cebras peatonales quedan invadidas
+                y el cruce pasa a depender de la improvisación. Ante la presencia escasa o tardía de
+                agentes oficiales de tránsito, la regulación manual en medio de los vehículos —muchas
+                veces asumida por ciudadanos a cambio de monedas— se vuelve cotidiana y sumamente
+                peligrosa durante las horas pico (4:30 PM a 6:30 PM) y en jornadas nubladas o de
+                lluvia.
               </p>
 
               <div style={{ paddingTop: '4px' }}>
@@ -72,24 +122,14 @@ export const CaliContextAndProblemsOrganism =
               </div>
             </div>
 
-            <div className="split-story-media">
-              <img
-                src="/images/cali-traffic-chaos.png"
-                alt="Congestión en intersección de Cali con semáforo fuera de servicio bajo la lluvia"
-              />
-              <div
-                className="floating-glass-card"
-                style={{ bottom: '20px', left: '20px', maxWidth: '340px' }}
-              >
-                <strong style={{ fontSize: '0.9rem', color: '#111827', display: 'block' }}>
-                  📍 Evidencia en Campo (Hora Pico)
-                </strong>
-                <span style={{ fontSize: '0.8rem', color: '#374151', lineHeight: 1.45 }}>
-                  Conteos vehiculares cada 5 minutos y medición con cronómetro en 12 intersecciones
-                  de Cali.
-                </span>
-              </div>
-            </div>
+            <ImageCarouselMolecule
+              slides={CALI_REAL_EVIDENCE_SLIDES}
+              height="430px"
+              accentTone="orange"
+              autoPlayIntervalMs={5500}
+              captionPosition="below"
+              imageFit="contain"
+            />
           </div>
 
           {/* FILA 2: LOS PROBLEMAS QUE TRAE */}
@@ -146,15 +186,16 @@ export const CaliContextAndProblemsOrganism =
                       lineHeight: 1.65,
                     }}
                   >
-                    Cuando no hay nadie regulando un cruce dañado, los conductores avanzan por
-                    improvisación. El tiempo medido con cronómetro desde que el último vehículo se
-                    detiene en la cola hasta que logra cruzar pasa de ~60 segundos a más de 180
-                    segundos.
+                    Cuando no hay señal luminosa ni control en un cruce dañado, motos y carros
+                    invaden la cebra, buses articulados del MIO quedan atravesados en la intersección
+                    y ambulancias pierden minutos críticos. El tiempo medido con cronómetro desde
+                    que el último vehículo se detiene en la cola hasta cruzar pasa de ~60 segundos a
+                    más de 180 segundos.
                   </p>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
                   <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>
-                    Afecta transporte público MIO, particulares y carga
+                    Afecta ambulancias, buses del MIO, motos y particulares
                   </span>
                   <span className="circle-arrow-badge">↗</span>
                 </div>
@@ -164,7 +205,7 @@ export const CaliContextAndProblemsOrganism =
                 <div>
                   <BadgeAtom text="Hipótesis Complementaria • Lluvia y Red Eléctrica" tone="warning" />
                   <h4 style={{ fontSize: '1.35rem', marginTop: '14px', color: '#ffffff' }}>
-                    Apagones masivos bajo la lluvia y alto riesgo de accidentes
+                    Apagones masivos bajo la lluvia y alto riesgo en la vía
                   </h4>
                   <p
                     style={{
@@ -174,10 +215,10 @@ export const CaliContextAndProblemsOrganism =
                       lineHeight: 1.65,
                     }}
                   >
-                    Al depender de la red eléctrica convencional, las lluvias en Cali provocan
-                    cortes que apagan varias intersecciones al mismo tiempo justo cuando el asfalto
-                    mojado reduce la velocidad de cruce (+35% más demora), poniendo en riesgo a
-                    peatones y voluntarios comunitarios.
+                    Al depender de la red eléctrica convencional, tanto las fallas súbitas bajo la
+                    lluvia (+35% más demora sobre asfalto mojado) como los cortes diurnos y al
+                    atardecer dejan apagados los semáforos vehiculares y de ciclorruta, exponiendo a
+                    peatones, ciclistas y a quienes dirigen el paso manualmente entre los carros.
                   </p>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>

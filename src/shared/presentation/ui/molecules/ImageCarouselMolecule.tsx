@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, type CSSProperties } from 'react';
 import {
   DumbComponentProps,
   defineDumbComponent,
@@ -7,6 +7,7 @@ import {
 export interface CarouselSlideItem {
   readonly id: string;
   readonly imageUrl: string;
+  readonly objectPosition?: string;
   readonly badge: string;
   readonly title: string;
   readonly description: string;
@@ -18,6 +19,8 @@ export interface ImageCarouselMoleculeData {
   readonly autoPlayIntervalMs?: number;
   readonly height?: string;
   readonly accentTone?: 'lime' | 'orange';
+  readonly captionPosition?: 'overlay' | 'below';
+  readonly imageFit?: 'cover' | 'contain';
 }
 
 export type ImageCarouselMoleculeProps = DumbComponentProps<ImageCarouselMoleculeData>;
@@ -35,6 +38,8 @@ export const ImageCarouselMolecule = defineDumbComponent<ImageCarouselMoleculePr
     autoPlayIntervalMs = 5500,
     height = '510px',
     accentTone = 'lime',
+    captionPosition = 'overlay',
+    imageFit = 'cover',
     testId,
   }) => {
     const [activeIndex, setActiveIndex] = useState(0);
@@ -63,19 +68,62 @@ export const ImageCarouselMolecule = defineDumbComponent<ImageCarouselMoleculePr
     const currentSlide = slides[activeIndex] ?? slides[0];
     const accentColor = accentTone === 'lime' ? '#a3e635' : '#f97316';
     const accentTextColor = accentTone === 'lime' ? '#111827' : '#ffffff';
+    const isCaptionBelow = captionPosition === 'below';
+
+    const renderTopBadges = () => (
+      <>
+        <span
+          style={{
+            background: accentColor,
+            color: accentTextColor,
+            padding: '6px 13px',
+            borderRadius: '999px',
+            fontSize: '0.73rem',
+            fontWeight: 800,
+            letterSpacing: '0.02em',
+            boxShadow: isCaptionBelow ? 'none' : '0 6px 18px rgba(0, 0, 0, 0.18)',
+          }}
+        >
+          {currentSlide.badge}
+        </span>
+
+        <span
+          style={{
+            background: 'rgba(20, 20, 22, 0.82)',
+            backdropFilter: isCaptionBelow ? undefined : 'blur(10px)',
+            color: '#ffffff',
+            padding: '5px 12px',
+            borderRadius: '999px',
+            fontSize: '0.74rem',
+            fontWeight: 700,
+          }}
+        >
+          {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+        </span>
+      </>
+    );
 
     return (
       <div
         data-testid={testId}
-        className="editorial-carousel"
-        style={{ height }}
+        className={`editorial-carousel${isCaptionBelow ? ' editorial-carousel--below' : ''}`}
+        style={isCaptionBelow ? undefined : { height }}
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
         {/* Viewport de imágenes */}
-        <div className="editorial-carousel__viewport">
+        <div
+          className="editorial-carousel__viewport"
+          style={isCaptionBelow ? { height } : undefined}
+        >
           {slides.map((slide, idx) => {
             const isCurrent = idx === activeIndex;
+            const imgStyle: CSSProperties = {
+              objectFit: imageFit,
+              ...(imageFit === 'cover' && slide.objectPosition
+                ? { objectPosition: slide.objectPosition }
+                : {}),
+            };
             return (
               <div
                 key={slide.id}
@@ -87,48 +135,35 @@ export const ImageCarouselMolecule = defineDumbComponent<ImageCarouselMoleculePr
                   zIndex: isCurrent ? 1 : 0,
                 }}
               >
-                <img src={slide.imageUrl} alt={slide.title} />
-                <div className="editorial-carousel__gradient" />
+                <img src={slide.imageUrl} alt={slide.title} style={imgStyle} />
+                {!isCaptionBelow && <div className="editorial-carousel__gradient" />}
               </div>
             );
           })}
 
-          {/* Barra superior: Tag del slide + Contador 01 / 03 */}
-          <div className="editorial-carousel__topbar">
-            <span
-              style={{
-                background: accentColor,
-                color: accentTextColor,
-                padding: '6px 13px',
-                borderRadius: '999px',
-                fontSize: '0.73rem',
-                fontWeight: 800,
-                letterSpacing: '0.02em',
-                boxShadow: '0 6px 18px rgba(0, 0, 0, 0.18)',
-              }}
-            >
-              {currentSlide.badge}
-            </span>
-
-            <span
-              style={{
-                background: 'rgba(20, 20, 22, 0.82)',
-                backdropFilter: 'blur(10px)',
-                color: '#ffffff',
-                padding: '5px 12px',
-                borderRadius: '999px',
-                fontSize: '0.74rem',
-                fontWeight: 700,
-              }}
-            >
-              {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-            </span>
-          </div>
+          {/* Barra superior sobre la imagen solo en modo overlay */}
+          {!isCaptionBelow && (
+            <div className="editorial-carousel__topbar">{renderTopBadges()}</div>
+          )}
         </div>
 
         {/* Controles Inferiores: Tarjeta Informativa + Flechas + Píldoras de Paginación */}
         <div className="editorial-carousel__bottom">
           <div className="editorial-carousel__caption-card">
+            {isCaptionBelow && (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '8px',
+                  flexWrap: 'wrap',
+                  marginBottom: '10px',
+                }}
+              >
+                {renderTopBadges()}
+              </div>
+            )}
             <div
               style={{
                 display: 'flex',
